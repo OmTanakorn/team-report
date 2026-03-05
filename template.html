@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <title>Daily Standup — {{ date }}</title>
+  <style>
+    @font-face {
+      font-family: "Sarabun";
+      src: url("fonts/Sarabun-Regular.ttf") format("truetype");
+      font-weight: normal;
+    }
+    @font-face {
+      font-family: "Sarabun";
+      src: url("fonts/Sarabun-Bold.ttf") format("truetype");
+      font-weight: bold;
+    }
+
+    @page {
+      size: A4;
+      margin: 0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Sarabun", "Noto Sans Thai", sans-serif;
+      font-size: 10.5pt;
+      background: #f0f2f7;
+      color: #1e2235;
+    }
+
+    /* ── Cover page ─────────────────────────────────────────────────── */
+    .cover {
+      width: 100%;
+      height: 297mm;
+      background: linear-gradient(145deg, #1a2e1a 0%, #2e5c1a 50%, #e65c00 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      page-break-after: always;
+    }
+    .cover-logo {
+      font-size: 48pt;
+      margin-bottom: 8mm;
+    }
+    .cover-brand {
+      font-size: 38pt;
+      font-weight: bold;
+      color: #ffffff;
+      letter-spacing: 4px;
+    }
+    .cover-title {
+      font-size: 16pt;
+      font-weight: normal;
+      color: #ffd180;
+      letter-spacing: 2px;
+      margin-top: 2mm;
+    }
+    .cover-subtitle {
+      font-size: 12pt;
+      color: #c8e6c9;
+      margin-top: 2mm;
+    }
+    .cover-date {
+      margin-top: 12mm;
+      padding: 3mm 10mm;
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.25);
+      border-radius: 20px;
+      font-size: 13pt;
+      color: #fff8e1;
+    }
+    .cover-divider {
+      width: 40mm;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #ff9800, transparent);
+      margin: 10mm 0;
+    }
+    .cover-members {
+      font-size: 11pt;
+      color: #dcedc8;
+    }
+
+    /* ── Content pages ──────────────────────────────────────────────── */
+    .content {
+      padding: 12mm 12mm 10mm;
+    }
+
+    /* Page header */
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8mm;
+      padding-bottom: 4mm;
+      border-bottom: 2px solid #e65c00;
+    }
+    .page-header-title {
+      font-size: 16pt;
+      font-weight: bold;
+      color: #2e5c1a;
+    }
+    .page-header-date {
+      font-size: 10pt;
+      color: #888;
+      background: #fff3e0;
+      padding: 1.5mm 5mm;
+      border-radius: 10px;
+    }
+
+    /* ── Member cards grid ──────────────────────────────────────────── */
+    .cards-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5mm;
+    }
+
+    .card {
+      width: calc(50% - 2.5mm);
+      background: #ffffff;
+      border-radius: 6px;
+      overflow: hidden;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.10);
+      page-break-inside: avoid;
+    }
+
+    /* Card header */
+    .card-header {
+      background: linear-gradient(135deg, #2e5c1a, #e65c00);
+      padding: 4mm 5mm;
+      display: flex;
+      align-items: center;
+      gap: 3mm;
+    }
+    .avatar {
+      width: 12mm;
+      height: 12mm;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255,255,255,0.6);
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+    .avatar-initials {
+      width: 12mm;
+      height: 12mm;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255,255,255,0.6);
+      background: rgba(255,255,255,0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11pt;
+      font-weight: bold;
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+    .card-header-info {
+      flex: 1;
+    }
+    .card-name {
+      font-size: 12pt;
+      font-weight: bold;
+      color: #ffffff;
+    }
+    .card-time {
+      font-size: 8.5pt;
+      color: #ffe0b2;
+      margin-top: 0.5mm;
+    }
+    .mood-badge {
+      font-size: 16pt;
+    }
+
+    /* Card body */
+    .card-body {
+      padding: 4mm 5mm;
+    }
+
+    .section {
+      margin-bottom: 3mm;
+    }
+    .section:last-child {
+      margin-bottom: 0;
+    }
+
+    .section-label {
+      font-size: 8pt;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      padding: 1mm 3mm;
+      border-radius: 3px;
+      display: inline-block;
+      margin-bottom: 1.5mm;
+    }
+    .label-today {
+      background: #fff3e0;
+      color: #e65c00;
+    }
+    .label-next {
+      background: #f1f8e9;
+      color: #2e5c1a;
+    }
+
+    .task-list {
+      padding-left: 3mm;
+    }
+    .task-item {
+      font-size: 9.5pt;
+      color: #333;
+      line-height: 1.6;
+      padding: 0.5mm 0;
+      padding-left: 4mm;
+      position: relative;
+    }
+    .task-item::before {
+      content: "·";
+      position: absolute;
+      left: 0;
+      color: #e65c00;
+      font-weight: bold;
+    }
+    .task-item.next::before {
+      color: #2e5c1a;
+    }
+
+    /* ── Footer ─────────────────────────────────────────────────────── */
+    .page-footer {
+      margin-top: 8mm;
+      text-align: center;
+      font-size: 8.5pt;
+      color: #aaa;
+      border-top: 1px solid #dde3f0;
+      padding-top: 3mm;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Cover Page -->
+  <div class="cover">
+    <div class="cover-logo">🌿</div>
+    <div class="cover-brand">Sitearound</div>
+    <div class="cover-title">Daily Standup Report</div>
+    <div class="cover-subtitle">Team Progress Summary</div>
+    <div class="cover-divider"></div>
+    <div class="cover-date">{{ date.strftime("%d %B %Y") }}</div>
+    <div class="cover-divider"></div>
+    <div class="cover-members">{{ reports | length }} members reported</div>
+  </div>
+
+  <!-- Report Content -->
+  <div class="content">
+    <div class="page-header">
+      <div class="page-header-title">Daily Standup</div>
+      <div class="page-header-date">{{ date.strftime("%d %b %Y") }}</div>
+    </div>
+
+    <div class="cards-grid">
+      {% for report in reports %}
+      <div class="card">
+        <!-- Card Header -->
+        <div class="card-header">
+          {% if report.photo_b64 %}
+            <img class="avatar" src="data:image/jpeg;base64,{{ report.photo_b64 }}" />
+          {% else %}
+            <div class="avatar-initials">{{ report.sender[0] | upper }}</div>
+          {% endif %}
+          <div class="card-header-info">
+            <div class="card-name">{{ report.sender }}</div>
+            {% if report.created_at %}
+            <div class="card-time">{{ report.created_at.strftime("%H:%M") }}</div>
+            {% endif %}
+          </div>
+          {% if report.standup.mood %}
+          <div class="mood-badge">{{ report.standup.mood[0] }}</div>
+          {% endif %}
+        </div>
+
+        <!-- Card Body -->
+        <div class="card-body">
+          {% if report.standup.today %}
+          <div class="section">
+            <span class="section-label label-today">Today</span>
+            <div class="task-list">
+              {% for task in report.standup.today %}
+              <div class="task-item">{{ task }}</div>
+              {% endfor %}
+            </div>
+          </div>
+          {% endif %}
+
+          {% if report.standup.next %}
+          <div class="section">
+            <span class="section-label label-next">Next</span>
+            <div class="task-list">
+              {% for task in report.standup.next %}
+              <div class="task-item next">{{ task }}</div>
+              {% endfor %}
+            </div>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="page-footer">
+      Daily Standup Report &mdash; {{ date.strftime("%d %B %Y") }} &mdash; Auto-generated
+    </div>
+  </div>
+
+</body>
+</html>

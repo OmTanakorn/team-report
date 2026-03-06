@@ -6,6 +6,10 @@ import os
 import sys
 from datetime import date
 
+from dotenv import load_dotenv
+
+load_dotenv()
+
 from auth import get_access_token
 from graph import get_channel_messages, get_message_replies
 from parser import parse_messages

@@ -82,9 +82,14 @@
       color: #dcedc8;
     }
 
-    /* ── Content pages ──────────────────────────────────────────────── */
-    .content {
+    /* ── Per-person page ────────────────────────────────────────────── */
+    .person-page {
+      width: 210mm;
+      height: 297mm;
       padding: 12mm 12mm 10mm;
+      display: flex;
+      flex-direction: column;
+      page-break-after: always;
     }
 
     /* Page header */
@@ -95,6 +100,7 @@
       margin-bottom: 8mm;
       padding-bottom: 4mm;
       border-bottom: 2px solid #e65c00;
+      flex-shrink: 0;
     }
     .page-header-title {
       font-size: 16pt;
@@ -109,48 +115,44 @@
       border-radius: 10px;
     }
 
-    /* ── Member cards grid ──────────────────────────────────────────── */
-    .cards-grid {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5mm;
-    }
-
+    /* ── Card (full-page, 1 per person) ─────────────────────────────── */
     .card {
-      width: calc(50% - 2.5mm);
+      flex: 1;
       background: #ffffff;
-      border-radius: 6px;
+      border-radius: 8px;
       overflow: hidden;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.10);
-      page-break-inside: avoid;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+      display: flex;
+      flex-direction: column;
     }
 
     /* Card header */
     .card-header {
       background: linear-gradient(135deg, #2e5c1a, #e65c00);
-      padding: 4mm 5mm;
+      padding: 7mm 8mm;
       display: flex;
       align-items: center;
-      gap: 3mm;
+      gap: 5mm;
+      flex-shrink: 0;
     }
     .avatar {
-      width: 12mm;
-      height: 12mm;
+      width: 20mm;
+      height: 20mm;
       border-radius: 50%;
-      border: 1.5px solid rgba(255,255,255,0.6);
+      border: 2px solid rgba(255,255,255,0.6);
       object-fit: cover;
       flex-shrink: 0;
     }
     .avatar-initials {
-      width: 12mm;
-      height: 12mm;
+      width: 20mm;
+      height: 20mm;
       border-radius: 50%;
-      border: 1.5px solid rgba(255,255,255,0.6);
+      border: 2px solid rgba(255,255,255,0.6);
       background: rgba(255,255,255,0.2);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 11pt;
+      font-size: 16pt;
       font-weight: bold;
       color: #ffffff;
       flex-shrink: 0;
@@ -159,40 +161,41 @@
       flex: 1;
     }
     .card-name {
-      font-size: 12pt;
+      font-size: 18pt;
       font-weight: bold;
       color: #ffffff;
     }
     .card-time {
-      font-size: 8.5pt;
+      font-size: 11pt;
       color: #ffe0b2;
-      margin-top: 0.5mm;
+      margin-top: 1mm;
     }
     .mood-badge {
-      font-size: 16pt;
+      font-size: 28pt;
     }
 
     /* Card body */
     .card-body {
-      padding: 4mm 5mm;
+      padding: 8mm 10mm;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6mm;
     }
 
     .section {
-      margin-bottom: 3mm;
-    }
-    .section:last-child {
-      margin-bottom: 0;
+      flex: 1;
     }
 
     .section-label {
-      font-size: 8pt;
+      font-size: 10pt;
       font-weight: bold;
       text-transform: uppercase;
       letter-spacing: 0.8px;
-      padding: 1mm 3mm;
-      border-radius: 3px;
+      padding: 1.5mm 4mm;
+      border-radius: 4px;
       display: inline-block;
-      margin-bottom: 1.5mm;
+      margin-bottom: 3mm;
     }
     .label-today {
       background: #fff3e0;
@@ -204,14 +207,14 @@
     }
 
     .task-list {
-      padding-left: 3mm;
+      padding-left: 4mm;
     }
     .task-item {
-      font-size: 9.5pt;
+      font-size: 12pt;
       color: #333;
-      line-height: 1.6;
-      padding: 0.5mm 0;
-      padding-left: 4mm;
+      line-height: 1.8;
+      padding: 1mm 0;
+      padding-left: 5mm;
       position: relative;
     }
     .task-item::before {
@@ -227,12 +230,13 @@
 
     /* ── Footer ─────────────────────────────────────────────────────── */
     .page-footer {
-      margin-top: 8mm;
+      margin-top: 6mm;
       text-align: center;
       font-size: 8.5pt;
       color: #aaa;
       border-top: 1px solid #dde3f0;
       padding-top: 3mm;
+      flex-shrink: 0;
     }
   </style>
 </head>
@@ -250,66 +254,64 @@
     <div class="cover-members">{{ reports | length }} members reported</div>
   </div>
 
-  <!-- Report Content -->
-  <div class="content">
+  <!-- One page per person -->
+  {% for report in reports %}
+  <div class="person-page">
     <div class="page-header">
       <div class="page-header-title">Daily Standup</div>
       <div class="page-header-date">{{ date.strftime("%d %b %Y") }}</div>
     </div>
 
-    <div class="cards-grid">
-      {% for report in reports %}
-      <div class="card">
-        <!-- Card Header -->
-        <div class="card-header">
-          {% if report.photo_b64 %}
-            <img class="avatar" src="data:image/jpeg;base64,{{ report.photo_b64 }}" />
-          {% else %}
-            <div class="avatar-initials">{{ report.sender[0] | upper }}</div>
-          {% endif %}
-          <div class="card-header-info">
-            <div class="card-name">{{ report.sender }}</div>
-            {% if report.created_at %}
-            <div class="card-time">{{ report.created_at.strftime("%H:%M") }}</div>
-            {% endif %}
-          </div>
-          {% if report.standup.mood %}
-          <div class="mood-badge">{{ report.standup.mood[0] }}</div>
+    <div class="card">
+      <!-- Card Header -->
+      <div class="card-header">
+        {% if report.photo_b64 %}
+          <img class="avatar" src="data:image/jpeg;base64,{{ report.photo_b64 }}" alt="{{ report.sender }}" />
+        {% else %}
+          <div class="avatar-initials">{{ report.sender[0] | upper }}</div>
+        {% endif %}
+        <div class="card-header-info">
+          <div class="card-name">{{ report.sender }}</div>
+          {% if report.created_at %}
+          <div class="card-time">{{ report.created_at.strftime("%H:%M") }}</div>
           {% endif %}
         </div>
-
-        <!-- Card Body -->
-        <div class="card-body">
-          {% if report.standup.today %}
-          <div class="section">
-            <span class="section-label label-today">Today</span>
-            <div class="task-list">
-              {% for task in report.standup.today %}
-              <div class="task-item">{{ task }}</div>
-              {% endfor %}
-            </div>
-          </div>
-          {% endif %}
-
-          {% if report.standup.next %}
-          <div class="section">
-            <span class="section-label label-next">Next</span>
-            <div class="task-list">
-              {% for task in report.standup.next %}
-              <div class="task-item next">{{ task }}</div>
-              {% endfor %}
-            </div>
-          </div>
-          {% endif %}
-        </div>
+        {% if report.standup.mood %}
+        <div class="mood-badge">{{ report.standup.mood[0] }}</div>
+        {% endif %}
       </div>
-      {% endfor %}
+
+      <!-- Card Body -->
+      <div class="card-body">
+        {% if report.standup.today %}
+        <div class="section">
+          <span class="section-label label-today">Today</span>
+          <div class="task-list">
+            {% for task in report.standup.today %}
+            <div class="task-item">{{ task }}</div>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+
+        {% if report.standup.next %}
+        <div class="section">
+          <span class="section-label label-next">Next</span>
+          <div class="task-list">
+            {% for task in report.standup.next %}
+            <div class="task-item next">{{ task }}</div>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+      </div>
     </div>
 
     <div class="page-footer">
       Daily Standup Report &mdash; {{ date.strftime("%d %B %Y") }} &mdash; Auto-generated
     </div>
   </div>
+  {% endfor %}
 
 </body>
 </html>

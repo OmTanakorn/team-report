@@ -17,6 +17,7 @@ def render_pdf(
     parsed_data: list[dict[str, Any]],
     output_path: str = "report.pdf",
     today: date | None = None,
+    projects: list[dict[str, Any]] | None = None,
 ) -> Path:
     """Render parsed message data to a PDF file."""
     if today is None:
@@ -27,7 +28,7 @@ def render_pdf(
         autoescape=select_autoescape(["html"]),
     )
     template = env.get_template(TEMPLATE_FILE)
-    html = template.render(reports=parsed_data, date=today)
+    html = template.render(reports=parsed_data, date=today, projects=projects or [])
 
     output = Path(output_path)
     weasyprint.HTML(string=html, base_url=str(TEMPLATE_DIR)).write_pdf(str(output))

@@ -80,6 +80,107 @@
     .cover-members {
       font-size: 11pt;
       color: #dcedc8;
+    }/47
+
+    /* ── Executive Summary page ─────────────────────────────────────── */
+    .summary-page {
+      width: 210mm;
+      min-height: 297mm;
+      padding: 12mm 12mm 10mm;
+      display: flex;
+      flex-direction: column;
+      page-break-after: always;
+    }
+
+    .project-card {
+      background: #ffffff;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.10);
+      padding: 6mm 8mm;
+      margin-bottom: 5mm;
+    }
+
+    .project-title-row {
+      display: flex;
+      align-items: baseline;
+      gap: 3mm;
+      margin-bottom: 3mm;
+    }
+    .project-name {
+      font-size: 13pt;
+      font-weight: bold;
+      color: #1e2235;
+    }
+    .sprint-name {
+      font-size: 10pt;
+      color: #888;
+    }
+    .days-left {
+      margin-left: auto;
+      font-size: 10pt;
+      font-weight: bold;
+      padding: 1mm 4mm;
+      border-radius: 10px;
+    }
+    .days-ok   { background: #f1f8e9; color: #2e5c1a; }
+    .days-warn { background: #fff3e0; color: #e65c00; }
+    .days-late { background: #ffebee; color: #c62828; }
+
+    .progress-bar-wrap {
+      background: #e8eaf0;
+      border-radius: 6px;
+      height: 5mm;
+      margin-bottom: 3mm;
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      border-radius: 6px;
+      transition: width 0.3s;
+    }
+    .fill-green  { background: linear-gradient(90deg, #2e5c1a, #66bb6a); }
+    .fill-orange { background: linear-gradient(90deg, #e65c00, #ffa726); }
+    .fill-red    { background: linear-gradient(90deg, #c62828, #ef5350); }
+
+    .issue-counts {
+      display: flex;
+      gap: 4mm;
+    }
+    .issue-chip {
+      display: flex;
+      align-items: center;
+      gap: 1.5mm;
+      font-size: 10pt;
+      padding: 1mm 4mm;
+      border-radius: 6px;
+    }
+    .chip-done       { background: #f1f8e9; color: #2e5c1a; }
+    .chip-inprogress { background: #fff3e0; color: #e65c00; }
+    .chip-todo       { background: #f0f2f7; color: #555; }
+
+    .team-health {
+      background: #ffffff;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.10);
+      padding: 5mm 8mm;
+      margin-top: 2mm;
+    }
+    .team-health-title {
+      font-size: 10pt;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #888;
+      margin-bottom: 3mm;
+    }
+    .mood-row {
+      font-size: 18pt;
+      letter-spacing: 1mm;
+    }
+    .participation {
+      font-size: 10.5pt;
+      color: #555;
+      margin-top: 2mm;
     }
 
     /* ── Per-person page ────────────────────────────────────────────── */
@@ -253,6 +354,55 @@
     <div class="cover-divider"></div>
     <div class="cover-members">{{ reports | length }} members reported</div>
   </div>
+
+  <!-- Executive Summary (only shown when Jira data is available) -->
+  {% if projects %}
+  <div class="summary-page">
+    <div class="page-header">
+      <div class="page-header-title">Sprint Overview</div>
+      <div class="page-header-date">{{ date.strftime("%d %b %Y") }}</div>
+    </div>
+
+    {% for p in projects %}
+    {% if p.pct_done >= 70 %}{% set fill_class = "fill-green" %}
+    {% elif p.pct_done >= 40 %}{% set fill_class = "fill-orange" %}
+    {% else %}{% set fill_class = "fill-red" %}{% endif %}
+
+    {% if p.days_left is none or p.days_left >= 5 %}{% set days_class = "days-ok" %}
+    {% elif p.days_left >= 2 %}{% set days_class = "days-warn" %}
+    {% else %}{% set days_class = "days-late" %}{% endif %}
+
+    <div class="project-card">
+      <div class="project-title-row">
+        <span class="project-name">{{ p.board_name }}</span>
+        <span class="sprint-name">{{ p.sprint_name }}</span>
+        {% if p.days_left is not none %}
+        <span class="days-left {{ days_class }}">{{ p.days_left }} days left</span>
+        {% endif %}
+      </div>
+
+      <div class="progress-bar-wrap">
+        <div class="progress-bar-fill {{ fill_class }}" style="width: {{ p.pct_done }}%;"></div>
+      </div>
+
+      <div class="issue-counts">
+        <span class="issue-chip chip-done">&#10003; Done: {{ p.done }}</span>
+        <span class="issue-chip chip-inprogress">&#9654; In Progress: {{ p.inprogress }}</span>
+        <span class="issue-chip chip-todo">&#9675; Todo: {{ p.todo }}</span>
+        <span style="margin-left:auto; font-size:10pt; color:#aaa;">{{ p.pct_done }}% complete</span>
+      </div>
+    </div>
+    {% endfor %}
+
+    <div class="team-health">
+      <div class="team-health-title">Team Health</div>
+      <div class="mood-row">
+        {% for r in reports %}{% if r.standup.mood %}{{ r.standup.mood[0] }}{% endif %}{% endfor %}
+      </div>
+      <div class="participation">{{ reports | length }} members reported today</div>
+    </div>
+  </div>
+  {% endif %}
 
   <!-- One page per person -->
   {% for report in reports %}

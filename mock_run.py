@@ -91,6 +91,47 @@ mock_data = [
     },
 ]
 
+mock_projects = [
+    {
+        "board_id": 1,
+        "board_name": "AWC",
+        "sprint_name": "Sprint 12",
+        "days_left": 3,
+        "total": 22,
+        "done": 15,
+        "inprogress": 5,
+        "todo": 2,
+        "pct_done": 68,
+    },
+    {
+        "board_id": 2,
+        "board_name": "PTTLNG IoT",
+        "sprint_name": "Sprint 7",
+        "days_left": 8,
+        "total": 18,
+        "done": 18,
+        "inprogress": 0,
+        "todo": 0,
+        "pct_done": 100,
+    },
+    {
+        "board_id": 3,
+        "board_name": "Tulip Dashboard",
+        "sprint_name": "Sprint 3",
+        "days_left": 1,
+        "total": 15,
+        "done": 5,
+        "inprogress": 6,
+        "todo": 4,
+        "pct_done": 33,
+    },
+]
+
 if __name__ == "__main__":
-    output = render_pdf(mock_data, output_path="mock_report.pdf", today=date(2026, 3, 5))
+    output = render_pdf(
+        mock_data,
+        output_path="mock_report.pdf",
+        today=date(2026, 3, 5),
+        projects=mock_projects,
+    )
     print(f"Done: {output}")
